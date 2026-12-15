@@ -1,6 +1,6 @@
 package main
 
-const version = "1.0.5"
+const version = "1.1.0"
 
 func main() {
 	start(version)
