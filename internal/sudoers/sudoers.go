@@ -29,12 +29,15 @@ func rule() (string, error) {
 	return fmt.Sprintf("%s ALL=(ALL) NOPASSWD: /usr/bin/pmset -a disablesleep *\n", u.Username), nil
 }
 
-// Configured probes whether `sudo -n pmset -a disablesleep 0` would succeed
-// without prompting. We can't read /etc/sudoers.d/sleepswitch directly
-// because it is mode 0440, root-only.
+// Configured reports whether SleepSwitch's own NOPASSWD rule is installed.
+// The rule is root-only, but its presence can be checked without reading it.
 func Configured() bool {
-	cmd := exec.Command("sudo", "-n", "-l", "/usr/bin/pmset", "-a", "disablesleep", "0")
-	return cmd.Run() == nil
+	return isConfigured(Path)
+}
+
+func isConfigured(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
 
 // Install writes the NOPASSWD rule via osascript-with-admin. visudo validates
